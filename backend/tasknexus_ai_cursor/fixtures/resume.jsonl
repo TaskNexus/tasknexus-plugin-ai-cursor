@@ -1,0 +1,8 @@
+{"type":"system","subtype":"init","apiKeySource":"env","cwd":"C:\\Users\\Administrator\\.kiro\\crew\\scratch\\e7383503\\cli-fixtures\\cursor\\cwd","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","model":"Grok 4.6 Extra High Fast","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"What exact text did I ask you to reply with last time? Answer in under 8 words."}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796722022640}
+{"type":"thinking","subtype":"delta","text":" user asked me to reply with exactly \"OK\" last time.","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796722022867}
+{"type":"thinking","subtype":"completed","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796722022867}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"OK"}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796722022867}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"OK"}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d"}
+{"type":"result","subtype":"success","duration_ms":5769,"duration_api_ms":5769,"is_error":false,"result":"OK","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","request_id":"cf30660a-268b-45c0-beff-491d4bbe121a","usage":{"inputTokens":12199,"outputTokens":26,"cacheReadTokens":3328,"cacheWriteTokens":0}}

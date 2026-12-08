@@ -1,0 +1,8 @@
+{"type":"system","subtype":"init","apiKeySource":"env","cwd":"C:\\Users\\Administrator\\.kiro\\crew\\scratch\\e7383503\\cli-fixtures\\cursor\\cwd","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","model":"Cursor Grok 4.6 Extra High Fast","permissionMode":"default"}
+{"type":"user","message":{"role":"user","content":[{"type":"text","text":"Reply with exactly: OK"}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d"}
+{"type":"thinking","subtype":"delta","text":"The","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796721968645}
+{"type":"thinking","subtype":"delta","text":" user wants me to reply with exactly \"OK\".","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796721968647}
+{"type":"thinking","subtype":"completed","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796721968647}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"OK"}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","timestamp_ms":1796721968647}
+{"type":"assistant","message":{"role":"assistant","content":[{"type":"text","text":"OK"}]},"session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d"}
+{"type":"result","subtype":"success","duration_ms":7221,"duration_api_ms":7221,"is_error":false,"result":"OK","session_id":"b5a422a9-c347-43ca-ac2b-21d0c62e601d","request_id":"7ea8c174-7741-41b9-a580-817097f7dc0b","usage":{"inputTokens":13132,"outputTokens":26,"cacheReadTokens":3328,"cacheWriteTokens":0}}
