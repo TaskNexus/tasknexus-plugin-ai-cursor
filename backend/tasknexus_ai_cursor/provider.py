@@ -61,12 +61,22 @@ _METADATA: dict[str, Any] = {
     "default_executable": DEFAULT_EXECUTABLE,
     "supports_native_session": True,
     "supports_model_override": True,
+    "supports_dynamic_mcp": False,
     "suggested_models": [
         "auto",
         "composer-2.5",
         "claude-sonnet-5-thinking-high",
         "claude-opus-5-5-high",
         "gpt-5.3-codex",
+    ],
+    "credential_fields": [
+        {
+            "key": "CURSOR_API_KEY",
+            "label": "API Key",
+            "type": "secret",
+            "placeholder": "key_...",
+            "description": "留空则使用 Runner HOME 中的 CLI 登录态。",
+        },
     ],
     "secret_env_keys": ["CURSOR_API_KEY"],
     "option_fields": [
@@ -259,6 +269,8 @@ class CursorProvider:
         if session_id and not _SESSION_ID_RE.match(session_id):
             raise ValueError(f"非法的 Cursor 会话 ID：{session_id!r}")
 
+        if request.get("mcp_servers"):
+            raise ValueError(f"{DISPLAY_NAME} 暂不支持按次动态挂载 MCP 服务。")
         argv = [executable, *BASE_ARGS]
         if model:
             argv += ["--model", model]

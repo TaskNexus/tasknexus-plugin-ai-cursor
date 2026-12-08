@@ -94,6 +94,10 @@ class MetadataTests(unittest.TestCase):
         self.assertTrue(metadata["supports_model_override"])
         self.assertIn("auto", metadata["suggested_models"])
         self.assertEqual(metadata["secret_env_keys"], ["CURSOR_API_KEY"])
+        self.assertEqual(
+            {field["key"]: field["type"] for field in metadata["credential_fields"]},
+            {"CURSOR_API_KEY": "secret"},
+        )
         self.assertEqual(len(metadata["option_fields"]), 1)
         field = metadata["option_fields"][0]
         self.assertEqual(field["key"], "force")
@@ -442,6 +446,13 @@ class FinalizeTests(unittest.TestCase):
         events = provider.finalize(137, "", provider.create_parse_state())
         self.assertEqual(events[0]["type"], "error")
         self.assertIn("137", events[0]["message"])
+
+
+    def test_dynamic_mcp_rejected_cleanly(self):
+        provider = CursorProvider()
+        self.assertFalse(provider.get_metadata()["supports_dynamic_mcp"])
+        with self.assertRaises(ValueError):
+            provider.build_command({"prompt": "hi", "mcp_servers": [{"name": "gat", "url": "http://x"}]})
 
 
 if __name__ == "__main__":
