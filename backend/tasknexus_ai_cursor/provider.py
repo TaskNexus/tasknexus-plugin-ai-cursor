@@ -253,6 +253,21 @@ class CursorProvider:
     def build_version_command(self, executable: str) -> list[str]:
         return [str(executable or DEFAULT_EXECUTABLE), "--version"]
 
+    def build_list_models_command(self, executable: str) -> list[str]:
+        return [str(executable or DEFAULT_EXECUTABLE), "--list-models"]
+
+    def parse_models_output(self, stdout: str, stderr: str = "") -> list[str]:
+        cleaned = re.sub(r"\x1b\[[0-9;]*[A-Za-z]", "", stdout or "")
+        models: list[str] = []
+        for raw_line in cleaned.splitlines():
+            line = raw_line.strip()
+            if not line or line.lower().startswith(("available", "tip:", "loading", "error:")):
+                continue
+            match = re.match(r"^([A-Za-z0-9][A-Za-z0-9._:/\[\]-]{0,127})\s+-\s+", line)
+            if match:
+                models.append(match.group(1))
+        return list(dict.fromkeys(models))
+
     def build_command(self, request: dict) -> dict:
         prompt = str(request.get("prompt") or "")
         executable = str(request.get("executable") or "").strip() or DEFAULT_EXECUTABLE

@@ -455,5 +455,24 @@ class FinalizeTests(unittest.TestCase):
             provider.build_command({"prompt": "hi", "mcp_servers": [{"name": "gat", "url": "http://x"}]})
 
 
+class ListModelsTests(unittest.TestCase):
+    def test_build_list_models_command_and_parse_output(self):
+        provider = CursorProvider()
+        self.assertEqual(provider.build_list_models_command(""), ["cursor-agent", "--list-models"])
+        stdout = "\n".join([
+            "Available models",
+            "",
+            "\x1b[1mauto\x1b[0m - Auto",
+            "claude-4-sonnet - Claude 4 Sonnet  (current)",
+            "gpt-5.2 - GPT-5.2  (default)",
+            "auto - Auto",
+            "Tip: use --model to select a model",
+        ])
+        self.assertEqual(
+            provider.parse_models_output(stdout),
+            ["auto", "claude-4-sonnet", "gpt-5.2"],
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
