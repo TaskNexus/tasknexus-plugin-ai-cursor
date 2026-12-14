@@ -102,7 +102,13 @@ class MetadataTests(unittest.TestCase):
         field = metadata["option_fields"][0]
         self.assertEqual(field["key"], "force")
         self.assertEqual(field["type"], "bool")
+        self.assertEqual(field["scope"], "runtime")
         self.assertIs(field["default"], False)
+        self.assertEqual(metadata["supported_presets"], {"execution_mode": ["read_only", "workspace_edit", "auto"]})
+        provider = CursorProvider()
+        self.assertEqual(provider.resolve_presets({"execution_mode": "read_only"}), {"force": False})
+        self.assertEqual(provider.resolve_presets({"execution_mode": "workspace_edit"}), {"force": False})
+        self.assertEqual(provider.resolve_presets({"execution_mode": "auto"}), {"force": True})
         self.assertIs(field["dangerous"], True)
 
     def test_metadata_is_a_copy(self):
