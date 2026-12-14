@@ -480,5 +480,30 @@ class ListModelsTests(unittest.TestCase):
         )
 
 
+class AuthTests(unittest.TestCase):
+    def test_auth_commands_and_parsers(self):
+        provider = CursorProvider()
+        auth = provider.get_metadata()["auth"]
+        self.assertEqual(auth["browser_login"]["flow"], "browser_poll")
+        self.assertEqual(
+            provider.build_auth_login_command("cursor-agent"),
+            {"argv": ["cursor-agent", "login"], "env": {"NO_OPEN_BROWSER": "1"}, "use_pty": True, "flow": "browser_poll"},
+        )
+        self.assertEqual(provider.build_auth_status_command("cursor-agent"), ["cursor-agent", "status", "--format", "json"])
+        self.assertEqual(provider.build_auth_logout_command("cursor-agent"), ["cursor-agent", "logout"])
+        parsed = provider.parse_auth_output(
+            "Waiting for browser authentication...\nOpen a browser and navigate to this link: https://cursor.com/loginDeepControl?uuid=123\n"
+        )
+        self.assertEqual(parsed["auth_url"], "https://cursor.com/loginDeepControl?uuid=123")
+        self.assertFalse(parsed["needs_input"])
+        status = provider.parse_auth_status(
+            0,
+            json.dumps({"status": "authenticated", "isAuthenticated": True, "userInfo": {"email": "dev@example.com"}}),
+            "",
+        )
+        self.assertTrue(status["logged_in"])
+        self.assertEqual(status["account"], "dev@example.com")
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -30,6 +30,8 @@ FORCE_FLAG = "--force"
 _SESSION_ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,127}$")
 _TRUE_STRINGS = ("1", "true", "yes", "on")
 _FALSE_STRINGS = ("", "0", "false", "no", "off")
+_ANSI_RE = re.compile(r"\x1b\[[0-?]*[ -/]*[@-~]|\x1b\][^\x07\x1b]*(?:\x07|\x1b\\)|\x1b[@-Z\\-_]")
+_HTTPS_URL_RE = re.compile(r"https://[^\s<>\"'`\x00-\x1f]+")
 
 # 工具参数里只对 CLI 内部有用、在界面上是噪音的字段。
 _NOISY_ARG_KEYS = frozenset(
@@ -82,6 +84,20 @@ _METADATA: dict[str, Any] = {
         },
     ],
     "secret_env_keys": ["CURSOR_API_KEY"],
+    "auth": {
+        "modes": ["browser_oauth", "api_key"],
+        "default_mode": "browser_oauth",
+        "browser_login": {
+            "supported": True,
+            "flow": "browser_poll",
+            "label": "Cursor 账号浏览器登录",
+            "description": "在 Runner 容器中运行 cursor-agent login（NO_OPEN_BROWSER=1），打开授权链接确认登录后会自动完成凭证写入。",
+            "input_placeholder": "",
+            "supports_status": True,
+            "supports_logout": True,
+            "options": [],
+        },
+    },
     "option_fields": [
         {
             "key": "force",
@@ -265,6 +281,63 @@ class CursorProvider:
 
     def build_version_command(self, executable: str) -> list[str]:
         return [str(executable or DEFAULT_EXECUTABLE), "--version"]
+
+    def build_auth_login_command(self, executable: str, login_options: dict | None = None) -> dict:
+        return {
+            "argv": [str(executable or DEFAULT_EXECUTABLE), "login"],
+            "env": {"NO_OPEN_BROWSER": "1"},
+            "use_pty": True,
+            "flow": "browser_poll",
+        }
+
+    def parse_auth_output(self, output: str) -> dict:
+        cleaned = _ANSI_RE.sub("", str(output or ""))
+        auth_url = ""
+        for match in _HTTPS_URL_RE.finditer(cleaned):
+            candidate = match.group(0).rstrip(".,;:!?)]}'\"")
+            if "cursor.com" in candidate or not auth_url:
+                auth_url = candidate
+                if "cursor.com" in candidate:
+                    break
+        return {
+            "auth_url": auth_url,
+            "user_code": "",
+            "needs_input": False,
+            "input_prompt": "",
+            "hint": "在浏览器中确认 Cursor 登录后，本页面会自动检测完成，无需手动回填授权码。",
+        }
+
+    def build_auth_status_command(self, executable: str) -> list[str]:
+        return [str(executable or DEFAULT_EXECUTABLE), "status", "--format", "json"]
+
+    def parse_auth_status(self, return_code: int, stdout: str, stderr: str) -> dict:
+        cleaned = _ANSI_RE.sub("", str(stdout or "")).strip()
+        try:
+            payload = json.loads(cleaned) if cleaned else {}
+        except ValueError:
+            payload = {}
+        if isinstance(payload, dict) and payload:
+            logged_in = bool(payload.get("isAuthenticated")) or str(payload.get("status") or "").lower() == "authenticated"
+            user_info = payload.get("userInfo") if isinstance(payload.get("userInfo"), dict) else {}
+            account = str(user_info.get("email") or user_info.get("name") or "").strip()
+            return {
+                "logged_in": logged_in,
+                "auth_method": "browser_oauth" if logged_in else "none",
+                "account": account,
+                "detail": str(payload.get("status") or ""),
+                "error": "",
+            }
+        detail = _ANSI_RE.sub("", f"{stdout or ''}\n{stderr or ''}").strip()[:300]
+        return {
+            "logged_in": return_code == 0 and "logged in" in detail.lower(),
+            "auth_method": "browser_oauth" if return_code == 0 else "none",
+            "account": "",
+            "detail": detail,
+            "error": "",
+        }
+
+    def build_auth_logout_command(self, executable: str) -> list[str]:
+        return [str(executable or DEFAULT_EXECUTABLE), "logout"]
 
     def build_list_models_command(self, executable: str) -> list[str]:
         return [str(executable or DEFAULT_EXECUTABLE), "--list-models"]
