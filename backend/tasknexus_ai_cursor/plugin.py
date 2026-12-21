@@ -103,7 +103,7 @@ class CursorModuleProvider:
 
 class AiCursorPlugin(TaskNexusPlugin):
     plugin_id = PLUGIN_ID
-    name = "AI Agent：Cursor CLI"
+    name = DISPLAY_NAME
     version = "2.1.0"
     description = "为 AI 底座插件提供 Cursor CLI（cursor-agent）适配：命令构造、stream-json 解析与原生续聊。"
 

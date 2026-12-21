@@ -18,7 +18,7 @@ from typing import Any
 
 PROVIDER_KEY = "cursor"
 SERVICE_NAME = f"ai.provider.{PROVIDER_KEY}"
-DISPLAY_NAME = "Cursor CLI"
+DISPLAY_NAME = "Cursor"
 DEFAULT_EXECUTABLE = "cursor-agent"
 STDERR_TAIL_CHARS = 2000
 

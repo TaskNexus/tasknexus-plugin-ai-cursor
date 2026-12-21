@@ -87,7 +87,7 @@ class MetadataTests(unittest.TestCase):
     def test_metadata_fields(self):
         metadata = CursorProvider().get_metadata()
         self.assertEqual(metadata["provider"], "cursor")
-        self.assertEqual(metadata["display_name"], "Cursor CLI")
+        self.assertEqual(metadata["display_name"], "Cursor")
         self.assertEqual(metadata["icon"], "icon-[ri--cursor-ai-line]")
         self.assertEqual(metadata["default_executable"], "cursor-agent")
         self.assertTrue(metadata["supports_native_session"])
